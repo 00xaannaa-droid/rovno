@@ -195,15 +195,15 @@ if ("serviceWorker" in navigator) {
 // Anzeige: KURSE.konto() im Profil. Ruft die app.js es nicht auf, steht die Karte bei KURSE.speicher().
 // Hochgeladen wird nur der Lernstand, vorher auf dem Handy verschlüsselt. Schlüssel (rovno-ohr, rovno-claude) und der Testmodus bleiben hier.
 if (St.konto && !TEST) {
-  const O = St.konto, KONTO = "rovno-konto", PKT = "rovno-punkte", ALLE = { es: "rovno-es-v1", de: "rovno-mama-v1", ru: "rovno-ru-v1" };
-  const X = ru ? { titel: "Рейтинг недели", rein: "Войти", name: "Ваше имя", pin: "PIN-код, 4–8 цифр", warum: "Введите имя и PIN-код. Тогда вы увидите, кто сколько занимался, а ваши успехи сохранятся в интернете.", neu: "Создать новый профиль", neuFrage: (n) => `Имени «${n}» ещё нет. Создать новый профиль? Запомните свой PIN-код.`, zurueck: "Исправить имя", moment: "Минутку …", kurz: "Имя — минимум 2 буквы, PIN-код — от 4 до 8 цифр.", falsch: (n) => `PIN-код неверный. Осталось попыток: ${n}.`, sperre: (m) => `Слишком много попыток. Попробуйте через ${m} мин.`, vergeben: "Это имя уже занято.", voll: "Больше профилей создать нельзя.", netz: "Нет связи. Попробуйте ещё раз.", ich: "вы", p: "очков", regel: "1 минута занятий = 2 очка, новый урок = 10. Каждый понедельник всё начинается с нуля. Другие видят только имя, очки и курс.", gut: "Успехи сохранены в интернете.", warten: "Успехи сохранятся, когда будет интернет.", raus: "Выйти", rausSicher: "Точно выйти?", wahl: "В интернете сохранены другие успехи. Какие оставить?", hier: (n) => `Этот телефон (пройдено: ${n})`, dort: (n) => `Интернет (пройдено: ${n})`, weg: "Вы вышли из профиля. Войдите ещё раз." }
-    : { titel: "Rangliste der Woche", rein: "Anmelden", name: "Dein Name", pin: "PIN, 4 bis 8 Ziffern", warum: "Gib Namen und PIN ein. Dann siehst du, wer wie viel geübt hat, und dein Fortschritt ist online gesichert.", neu: "Neu anlegen", neuFrage: (n) => `„${n}“ gibt es noch nicht. Neu anlegen? Merk dir deine PIN gut.`, zurueck: "Namen ändern", moment: "Einen Moment …", kurz: "Der Name braucht mindestens 2 Buchstaben, die PIN 4 bis 8 Ziffern.", falsch: (n) => `Die PIN stimmt nicht. Noch ${n} ${n === 1 ? "Versuch" : "Versuche"}.`, sperre: (m) => `Zu viele Versuche. Probier es in ${m} Min. wieder.`, vergeben: "Den Namen gibt es schon.", voll: "Mehr Konten gehen nicht.", netz: "Keine Verbindung. Versuch es nochmal.", ich: "du", p: "Punkte", regel: "1 Minute üben = 2 Punkte, neue Lektion = 10. Jeden Montag starten alle bei null. Andere sehen nur Name, Punkte und Kurs.", gut: "Dein Fortschritt ist online gesichert.", warten: "Gesichert wird, sobald du Internet hast.", raus: "Abmelden", rausSicher: "Wirklich abmelden?", wahl: "Im Internet liegt ein anderer Lernstand. Welchen möchtest du behalten?", hier: (n) => `Dieses Handy (${n} geschafft)`, dort: (n) => `Internet (${n} geschafft)`, weg: "Du bist abgemeldet. Melde dich bitte neu an." };
+  const O = St.konto, KONTO = "rovno-konto", PKT = "rovno-punkte", BILDER = "rovno-bilder", ALLE = { es: "rovno-es-v1", de: "rovno-mama-v1", ru: "rovno-ru-v1" };
+  const X = ru ? { titel: "Рейтинг недели", rein: "Войти", name: "Ваше имя", pin: "PIN-код, 4–8 цифр", warum: "Введите имя и PIN-код. Тогда вы увидите, кто сколько занимался, а ваши успехи сохранятся в интернете.", neu: "Создать новый профиль", neuFrage: (n) => `Имени «${n}» ещё нет. Создать новый профиль? Запомните свой PIN-код.`, zurueck: "Исправить имя", moment: "Минутку …", kurz: "Имя — минимум 2 буквы, PIN-код — от 4 до 8 цифр.", falsch: (n) => `PIN-код неверный. Осталось попыток: ${n}.`, sperre: (m) => `Слишком много попыток. Попробуйте через ${m} мин.`, vergeben: "Это имя уже занято.", voll: "Больше профилей создать нельзя.", netz: "Нет связи. Попробуйте ещё раз.", ich: "вы", p: "очков", regel: "1 минута занятий = 2 очка, новый урок = 10. Каждый понедельник всё начинается с нуля. Другие видят только имя, фото, очки и курс.", gut: "Успехи сохранены в интернете.", warten: "Успехи сохранятся, когда будет интернет.", raus: "Выйти", rausSicher: "Точно выйти?", wahl: "В интернете сохранены другие успехи. Какие оставить?", hier: (n) => `Этот телефон (пройдено: ${n})`, dort: (n) => `Интернет (пройдено: ${n})`, weg: "Вы вышли из профиля. Войдите ещё раз.", foto: "Добавить фото", fotoNeu: "Изменить фото", fotoWeg: "Удалить фото", fotoInfo: "Видно только вашей группе.", schieb: "Двигайте фото пальцем", gross: "Размер", nimm: "Сохранить", nicht: "Отмена", fotoKaputt: "Это фото не открывается. Выберите другое." }
+    : { titel: "Rangliste der Woche", rein: "Anmelden", name: "Dein Name", pin: "PIN, 4 bis 8 Ziffern", warum: "Gib Namen und PIN ein. Dann siehst du, wer wie viel geübt hat, und dein Fortschritt ist online gesichert.", neu: "Neu anlegen", neuFrage: (n) => `„${n}“ gibt es noch nicht. Neu anlegen? Merk dir deine PIN gut.`, zurueck: "Namen ändern", moment: "Einen Moment …", kurz: "Der Name braucht mindestens 2 Buchstaben, die PIN 4 bis 8 Ziffern.", falsch: (n) => `Die PIN stimmt nicht. Noch ${n} ${n === 1 ? "Versuch" : "Versuche"}.`, sperre: (m) => `Zu viele Versuche. Probier es in ${m} Min. wieder.`, vergeben: "Den Namen gibt es schon.", voll: "Mehr Konten gehen nicht.", netz: "Keine Verbindung. Versuch es nochmal.", ich: "du", p: "Punkte", regel: "1 Minute üben = 2 Punkte, neue Lektion = 10. Jeden Montag starten alle bei null. Andere sehen nur Name, Foto, Punkte und Kurs.", gut: "Dein Fortschritt ist online gesichert.", warten: "Gesichert wird, sobald du Internet hast.", raus: "Abmelden", rausSicher: "Wirklich abmelden?", wahl: "Im Internet liegt ein anderer Lernstand. Welchen möchtest du behalten?", hier: (n) => `Dieses Handy (${n} geschafft)`, dort: (n) => `Internet (${n} geschafft)`, weg: "Du bist abgemeldet. Melde dich bitte neu an.", foto: "Foto hinzufügen", fotoNeu: "Foto ändern", fotoWeg: "Foto entfernen", fotoInfo: "Sehen nur die Leute in eurer Rangliste.", schieb: "Schieb das Foto mit dem Finger zurecht", gross: "Größe", nimm: "Speichern", nicht: "Abbrechen", fotoKaputt: "Das Foto lässt sich nicht öffnen. Nimm bitte ein anderes." };
   const LANG = ru ? { es: "испанский", de: "немецкий", ru: "русский" } : { es: "Spanisch", de: "Deutsch", ru: "Russisch" };
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const setz = Storage.prototype.setItem, json = (k, sonst) => { try { return JSON.parse(lies(k)) || sonst; } catch (e) { return sonst; } }, merke = (k, v) => { try { setz.call(localStorage, k, JSON.stringify(v)); } catch (e) {} };
   const hexe = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""), ausHex = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16)), text8 = (t) => new TextEncoder().encode(t);
   const finger = async (t) => hexe(await crypto.subtle.digest("SHA-256", text8(t)));
-  let K = json(KONTO, null), rang = K?.rang || [], meldung = "", stand = "", frageNeu = false, frageWeg = false, wahl = null, arbeitet = false, entwurf = { name: null, pin: "" }, einzeln = false;
+  let K = json(KONTO, null), rang = K?.rang || [], meldung = "", stand = "", frageNeu = false, frageWeg = false, wahl = null, arbeitet = false, entwurf = { name: null, pin: "" }, einzeln = false, kopf = false;
   const montag = (t = Date.now()) => { const d = new Date(new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).format(t) + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 
   // ---------- Punkte: für alle Sprachen gleich, deshalb hier gezählt und nicht in den Kursen ----------
@@ -248,10 +248,10 @@ if (St.konto && !TEST) {
   }
   let dranKonto = false, nochmal = false;
   async function abgleich(bleibt = false) {
-    if (!K) return; if (dranKonto) { nochmal = true; return; } dranKonto = true;
+    if (!K || dialog) return; if (dranKonto) { nochmal = true; return; } dranKonto = true;
     try {
       const w = montag(), vor = montag(Date.parse(w + "T12:00:00Z") - 6048e5), punkte = Object.entries(P.wochen).filter(([x]) => x === w || x === vor).flatMap(([x, m]) => Object.entries(m).map(([kurs, n]) => ({ woche: x, kurs, punkte: Math.floor(n) })));
-      const r = await frag("abgleich", { geraet: P.geraet, punkte }, bleibt); rang = r.rang; wahl = null; behalte();
+      const r = await frag("abgleich", { geraet: P.geraet, punkte }, bleibt); rang = r.rang; wahl = null; behalte(); await holBilder().catch(() => {});
       for (const kurs of [...Object.keys(ALLE).filter((x) => x !== St.sprache), St.sprache]) {
         const t = lies(ALLE[kurs]), da = r.staende.find((x) => x.kurs === kurs), F = K.fass[kurs], h = t && await finger(t);
         const netz = da && da.rev !== F?.rev, hier = t && h !== F?.h && !(leer(t) && !F);
@@ -269,6 +269,40 @@ if (St.konto && !TEST) {
   setTimeout(bald, 1500); setInterval(bald, 120000); window.addEventListener("online", bald);
   document.addEventListener("visibilitychange", () => { if (K) abgleich(document.visibilityState === "hidden"); });
 
+  // ---------- Profilbilder: klein und verschlüsselt, auf dem Handy gemerkt (id: { rev, url }) ----------
+  let bilder = json(BILDER, {}), dialog = null, fotoFehler = false;
+  const istBild = (u) => typeof u === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u);
+  async function holBilder() {
+    for (const id of Object.keys(bilder)) if (!rang.some((r) => String(r.id) === id && r.bild)) delete bilder[id];
+    const ids = rang.filter((r) => r.bild && bilder[r.id]?.rev !== r.bild).map((r) => r.id);
+    if (ids.length) for (const b of (await frag("bilder", { ids })).bilder) { const url = await auspacken(b.daten).catch(() => ""); bilder[b.id] = { rev: b.rev, url: istBild(url) ? url : "" }; }
+    merke(BILDER, bilder);
+  }
+  const kreis = (r, g) => { const u = r.bild && bilder[r.id]?.url, st = `flex:none;width:${g}px;height:${g}px;border-radius:50%`; return istBild(u) ? `<img src="${u}" alt="" style="${st};object-fit:cover">` : `<span aria-hidden="true" class="b" style="${st};display:flex;align-items:center;justify-content:center;background:#E7E2DA;color:#57534E;font-size:${Math.round(g * 0.42)}px">${esc([...r.name][0].toUpperCase())}</span>`; };
+  // Ausschnitt wählen: schieben mit dem Finger, Größe mit dem Regler. Gespeichert werden nur 192 x 192 Punkte, ohne Ort und Aufnahmedaten
+  async function zuschneiden(datei) {
+    const quelle = URL.createObjectURL(datei), im = new Image(); im.src = quelle;
+    try { await im.decode(); } catch (e) { URL.revokeObjectURL(quelle); fotoFehler = true; neu(); return; }
+    const G = 288, d = dialog = document.createElement("dialog"), W = im.naturalWidth, H = im.naturalHeight; let z = 1, x = W / 2, y = H / 2, griff = null;
+    d.setAttribute("aria-label", X.schieb); d.style.cssText = "box-sizing:border-box;width:min(340px,calc(100vw - 24px));padding:20px;border:0;border-radius:22px;background:#fff;color:#1C1B1A;font-family:Inter,system-ui,sans-serif";
+    d.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:16px"><span class="b" style="text-align:center">${X.schieb}</span><canvas width="${G * 2}" height="${G * 2}" style="width:100%;max-width:${G}px;aspect-ratio:1;border-radius:50%;background:#E7E2DA;touch-action:none;cursor:grab"></canvas><label class="s14" style="width:100%;display:flex;align-items:center;gap:12px">${X.gross}<input type="range" min="1" max="4" step="0.01" value="1" style="flex:1;min-height:44px;accent-color:#C2410C"></label><p class="s14" role="alert" hidden style="margin:0;color:#B91C1C">${X.netz}</p><button class="btn" data-f="ja" style="width:100%">${X.nimm}</button><button class="grey" data-f="nein" style="width:100%">${X.nicht}</button></div>`;
+    document.body.append(d); d.showModal();
+    const c = d.querySelector("canvas"), male = (ziel, g) => { const s = Math.min(W, H) / z, r = s / 2; x = Math.min(W - r, Math.max(r, x)); y = Math.min(H - r, Math.max(r, y)); const k = ziel.getContext("2d"); k.fillStyle = "#fff"; k.fillRect(0, 0, g, g); k.imageSmoothingQuality = "high"; k.drawImage(im, x - r, y - r, s, s, 0, 0, g, g); };
+    male(c, G * 2); const zu = () => { URL.revokeObjectURL(quelle); d.remove(); dialog = null; };
+    c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); griff = [e.clientX, e.clientY]; }; c.onpointerup = c.onpointercancel = () => { griff = null; };
+    c.onpointermove = (e) => { if (!griff) return; const f = Math.min(W, H) / z / c.clientWidth; x -= (e.clientX - griff[0]) * f; y -= (e.clientY - griff[1]) * f; griff = [e.clientX, e.clientY]; male(c, G * 2); };
+    d.querySelector("input").oninput = (e) => { z = +e.target.value; male(c, G * 2); };
+    d.oncancel = zu; d.querySelector("[data-f=nein]").onclick = zu;
+    d.querySelector("[data-f=ja]").onclick = async (e) => {
+      const b = e.currentTarget, k = document.createElement("canvas"); k.width = k.height = 192; male(k, 192); b.disabled = true; b.textContent = X.moment; d.querySelector("p").hidden = true;
+      try { await frag("bild", { daten: await packen(k.toDataURL("image/jpeg", 0.82)) }); } catch (f) { b.disabled = false; b.textContent = X.nimm; d.querySelector("p").hidden = false; return; }
+      zu(); neu(); abgleich();
+    };
+  }
+  // Das Auswahlfeld steht außerhalb der Karte: Wird sie neu gezeichnet, während die Fotos offen sind, geht die Auswahl nicht verloren
+  const fotoFeld = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", hidden: true }); fotoFeld.dataset.konto = "foto"; document.body.append(fotoFeld);
+  fotoFeld.onchange = () => { const f = fotoFeld.files[0]; fotoFeld.value = ""; fotoFehler = false; if (f && K) zuschneiden(f); };
+
   // ---------- Anmelden ----------
   const meinName = () => entwurf.name ?? String(json(STAND, null)?.name || "").trim().slice(0, 20); // vorgeschlagen wird der Name aus dem Profil
   async function anmelden(neuAn) {
@@ -285,10 +319,12 @@ if (St.konto && !TEST) {
   document.addEventListener("keydown", (e) => { if (e.key === "Enter" && ["name", "pin"].includes(e.target.dataset?.konto)) anmelden(false); });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("button[data-konto]"); if (!b) return; const was = b.dataset.konto;
-    if (was === "rein") anmelden(false); else if (was === "neu") anmelden(true); else if (was === "aendern") { frageNeu = false; neu(); }
+    if (was === "fotowahl") fotoFeld.click();
+    else if (was === "fotoweg") { b.disabled = true; try { await frag("bild", { daten: "" }); await abgleich(); } catch (f) { stand = "warten"; neu(); } }
+    else if (was === "rein") anmelden(false); else if (was === "neu") anmelden(true); else if (was === "aendern") { frageNeu = false; neu(); }
     else if (was === "raus") {
       if (!frageWeg) { frageWeg = true; neu(); setTimeout(() => { frageWeg = false; neu(); }, 4000); return; }
-      await abgleich(); await frag("abmelden").catch(() => {}); K = null; rang = []; localStorage.removeItem(KONTO); P = { geraet: hexe(crypto.getRandomValues(new Uint8Array(8))), wochen: {} }; merke(PKT, P); frageWeg = false; neu();
+      await abgleich(); await frag("abmelden").catch(() => {}); K = null; rang = []; localStorage.removeItem(KONTO); bilder = {}; localStorage.removeItem(BILDER); P = { geraet: hexe(crypto.getRandomValues(new Uint8Array(8))), wochen: {} }; merke(PKT, P); frageWeg = false; neu();
     } else if (wahl && (was === "hier" || was === "dort")) {
       const w = wahl; wahl = null; neu();
       try { if (was === "dort") await runter(w.kurs); else await hoch(w.kurs, lies(ALLE[w.kurs]), w.rev); } catch (f) { stand = "warten"; } abgleich();
@@ -296,13 +332,18 @@ if (St.konto && !TEST) {
   });
   const fehlerText = () => (meldung ? `<p class="s14" role="alert" style="margin:0;color:#B91C1C">${esc(meldung)}</p>` : "");
   const wahlKarte = () => (wahl ? `<div class="card col" style="gap:12px"><span class="b">${X.wahl}</span><button class="grey" data-konto="hier">${X.hier(wahl.hier)}</button><button class="grey" data-konto="dort">${X.dort(wahl.dort)}</button></div>` : "");
+  const fotoKnoepfe = (ich) => `<button class="pill" style="min-height:44px" data-konto="fotowahl">${ich.bild ? X.fotoNeu : X.foto}</button>${ich.bild ? `<button class="s14 mut" style="min-height:44px;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px" data-konto="fotoweg">${X.fotoWeg}</button>` : `<span class="s13 mut">${X.fotoInfo}</span>`}${fotoFehler ? `<p class="s14" role="alert" style="margin:0;color:#B91C1C">${X.fotoKaputt}</p>` : ""}`;
   const karte = () => {
     if (!K) return `<span class="lab">${X.titel}</span><div class="card col" style="gap:12px"><span class="s14 mut">${X.warum}</span>${frageNeu
       ? `<span class="b">${esc(X.neuFrage(meinName().trim()))}</span><button class="btn" data-konto="neu" ${arbeitet ? "disabled" : ""}>${arbeitet ? X.moment : X.neu}</button><button class="grey" data-konto="aendern">${X.zurueck}</button>`
       : `<input class="inp" data-konto="name" placeholder="${X.name}" aria-label="${X.name}" value="${esc(meinName())}" maxlength="20" autocomplete="off" style="font-size:16px"><input class="inp" data-konto="pin" placeholder="${X.pin}" aria-label="${X.pin}" value="${esc(entwurf.pin)}" inputmode="numeric" maxlength="8" autocomplete="off" style="font-size:16px"><button class="btn" data-konto="rein" ${arbeitet ? "disabled" : ""}>${arbeitet ? X.moment : X.rein}</button>`}${fehlerText()}</div>`;
-    return `<span class="lab">${X.titel}</span>${wahlKarte()}<div class="card col" style="gap:0">${rang.map((r, i) => `<div class="row" style="min-height:52px;gap:12px;padding:6px 10px;margin:0 -10px;border-radius:12px;${r.ich ? "background:var(--grey)" : ""}"><span class="b" style="width:22px;text-align:center">${r.punkte ? 1 + rang.filter((y) => y.punkte > r.punkte).length : "–"}</span><span class="col g1" style="gap:0;min-width:0"><span class="b" style="overflow-wrap:anywhere">${esc(r.name)}${r.ich ? ` <span class="mut s13">(${X.ich})</span>` : ""}</span>${r.kurse.length ? `<span class="s13 mut">${r.kurse.map((k) => LANG[k]).join(", ")}</span>` : ""}</span><span class="b" style="white-space:nowrap">${r.punkte} <span class="s13 mut">${X.p}</span></span></div>`).join("")}
+    const ich = rang.find((r) => r.ich), ichKarte = ich && !kopf ? `<div class="card row" style="gap:16px">${kreis(ich, 72)}<div class="col g1" style="gap:8px;align-items:flex-start;min-width:0"><span class="b" style="overflow-wrap:anywhere">${esc(ich.name)}</span>${fotoKnoepfe(ich)}</div></div>` : "";
+    return `${ichKarte}<span class="lab">${X.titel}</span>${wahlKarte()}<div class="card col" style="gap:0">${rang.map((r, i) => `<div class="row" style="min-height:52px;gap:12px;padding:6px 10px;margin:0 -10px;border-radius:12px;${r.ich ? "background:var(--grey)" : ""}"><span class="b" style="width:22px;text-align:center">${r.punkte ? 1 + rang.filter((y) => y.punkte > r.punkte).length : "–"}</span>${kreis(r, 40)}<span class="col g1" style="gap:0;min-width:0"><span class="b" style="overflow-wrap:anywhere">${esc(r.name)}${r.ich ? ` <span class="mut s13">(${X.ich})</span>` : ""}</span>${r.kurse.length ? `<span class="s13 mut">${r.kurse.map((k) => LANG[k]).join(", ")}</span>` : ""}</span><span class="b" style="white-space:nowrap">${r.punkte} <span class="s13 mut">${X.p}</span></span></div>`).join("")}
       <span class="s13 mut" style="padding-top:10px">${X.regel}</span></div><div class="row" style="justify-content:space-between;gap:12px"><span class="s13 mut g1" role="status">${stand === "gut" ? X.gut : stand ? X.warten : ""}</span><button class="pill" style="min-height:44px" data-konto="raus">${frageWeg ? X.rausSicher : X.raus}</button></div>`;
   };
+  // Für den Kopf im Profil: bild() füllt den Kreis, foto() liefert die Knöpfe dazu. Ohne Anmeldung sind beide leer. Ruft die app.js foto() nicht auf, steht beides in der eigenen Karte
+  window.KURSE.bild = () => { const ich = rang.find((r) => r.ich), u = K && ich?.bild && bilder[ich.id]?.url; return istBild(u) ? `<img src="${u}" alt="" style="display:block;width:100%;height:100%;border-radius:50%;object-fit:cover">` : ""; };
+  window.KURSE.foto = () => { kopf = true; const ich = K && rang.find((r) => r.ich); return ich ? fotoKnoepfe(ich) : ""; };
   window.KURSE.konto = () => { einzeln = true; return karte(); };
   const speicher = window.KURSE.speicher; window.KURSE.speicher = () => (einzeln ? "" : karte()) + speicher();
 }
