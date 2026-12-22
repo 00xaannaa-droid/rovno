@@ -20,9 +20,12 @@ input{width:100%;font:inherit;padding:15px 16px;border:2px solid #D6D3CC;border-
 button{font:inherit;font-weight:700;padding:15px;border:0;border-radius:14px;background:#C2410C;color:#fff}button:disabled{background:#D6D3CC;color:#57534E}
 #m{min-height:25px;margin:0;text-align:center}.bar{height:8px;border-radius:4px;background:#E7E2DA;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#C2410C}#w{display:flex;flex-direction:column;gap:12px}#w button{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;color:#1C1B1A;border:2px solid #D6D3CC}#w small{display:block;font-weight:400;font-size:15px;color:#57534E}#w .leise{justify-content:center;border:0}
 .fl{flex:none;width:42px;height:28px;border-radius:6px;box-shadow:0 0 0 1px #E7E2DA}.es{background:linear-gradient(#C60B1E 25%,#FFC400 25% 75%,#C60B1E 75%)}.de{background:linear-gradient(#111 33.4%,#DD0000 33.4% 66.7%,#FFCE00 66.7%)}.ru{background:linear-gradient(#fff 33.4%,#0039A6 33.4% 66.7%,#D52B1E 66.7%)}[hidden]{display:none!important}
+/* Neuere iPhones legen in Apps vom Home-Bildschirm einen Weichzeichner über den oberen Rand, wenn dort keine feste, deckende Fläche liegt. Mindestens 11 Punkte hoch, volle Breite, kein backdrop-filter. */
+#rand{position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));background-color:#fff;z-index:20;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="rand"></div>
 <main id="app" hidden>
 <img src="icons/icon-192.png" alt="">
 <h1>Rovno</h1>

@@ -73,7 +73,8 @@ const testKarte = () => `<div class="card col" lang="de" style="gap:12px"><span 
 if (SCHALTER) {
   const st = document.createElement("style");
   st.textContent = `:root{--leiste:calc(48px + env(safe-area-inset-top))}
-.leiste{box-sizing:border-box;height:var(--leiste);max-width:480px;margin:0 auto;padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:8px;background:#F4F3F0;color:#1C1B1A}
+#rand{display:none}
+.leiste{position:sticky;top:0;z-index:21;box-sizing:border-box;height:var(--leiste);max-width:480px;margin:0 auto;padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:8px;background:#F4F3F0;color:#1C1B1A}
 .leiste.test{background:#6D28D9;color:#fff}
 .leiste button{font:600 14px/1 Inter,system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border:0;background:none;color:inherit;border-radius:10px;cursor:pointer}
 .leiste button[aria-pressed=true]{background:#fff;color:#1C1B1A;box-shadow:inset 0 0 0 2px currentColor}
