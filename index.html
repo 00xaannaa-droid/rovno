@@ -18,39 +18,69 @@ main{min-height:100dvh;max-width:420px;margin:auto;padding:24px;display:flex;fle
 img{width:84px;height:84px;border-radius:20px;align-self:center}h1{font-size:26px;margin:0;text-align:center}
 input{width:100%;font:inherit;padding:15px 16px;border:2px solid #D6D3CC;border-radius:14px;background:#fff;color:inherit}input:focus{outline:none;border-color:#1C1B1A}
 button{font:inherit;font-weight:700;padding:15px;border:0;border-radius:14px;background:#C2410C;color:#fff}button:disabled{background:#D6D3CC;color:#57534E}
-#m{min-height:25px;margin:0;text-align:center}.bar{height:8px;border-radius:4px;background:#E7E2DA;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#C2410C}[hidden]{display:none!important}
+#m{min-height:25px;margin:0;text-align:center}.bar{height:8px;border-radius:4px;background:#E7E2DA;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#C2410C}#w{display:flex;flex-direction:column;gap:12px}#w button{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;color:#1C1B1A;border:2px solid #D6D3CC}#w small{display:block;font-weight:400;font-size:15px;color:#57534E}#w .leise{justify-content:center;border:0}
+.fl{flex:none;width:42px;height:28px;border-radius:6px;box-shadow:0 0 0 1px #E7E2DA}.es{background:linear-gradient(#C60B1E 25%,#FFC400 25% 75%,#C60B1E 75%)}.de{background:linear-gradient(#111 33.4%,#DD0000 33.4% 66.7%,#FFCE00 66.7%)}.ru{background:linear-gradient(#fff 33.4%,#0039A6 33.4% 66.7%,#D52B1E 66.7%)}[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
+<main id="app" hidden>
 <img src="icons/icon-192.png" alt="">
 <h1>Rovno</h1>
 <form id="f" hidden style="display:flex;flex-direction:column;gap:12px"><label for="s">Geheimer Satz<br><span lang="ru">Секретная фраза</span></label><input id="s" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button id="b">Öffnen · <span lang="ru">Открыть</span></button></form>
+<div id="w" hidden></div>
 <div class="bar" id="l" hidden><i></i></div>
 <p id="m" role="status"></p>
+<button id="n" type="button" hidden>Nochmal · <span lang="ru">Ещё раз</span></button>
 </main>
 <script src="laden.js"></script>
 <script>
-const $ = (i) => document.getElementById(i), basis = new URL("./", location.href).href, sag = (t) => { $("m").textContent = t; };
-async function hinein(k) {
-  $("f").hidden = true; $("l").hidden = false; sag("Rovno wird geladen · Загрузка");
-  const v = await fuellen(k, basis, (a) => { $("l").firstChild.style.width = a * 100 + "%"; });
-  await navigator.serviceWorker.ready; const r = await navigator.serviceWorker.getRegistration(); await r.update().catch(() => {});
-  for (let i = 0; i < 100 && (r.installing || r.waiting || !navigator.serviceWorker.controller); i++) await new Promise((ok) => setTimeout(ok, 100));
-  // Kam gerade eine neuere Fassung heraus, lädt die Seite sie beim nächsten Öffnen von selbst
-  if (sessionStorage.getItem("rovno-versuch") === v) { sag("Bitte schließ die App einmal und öffne sie neu."); return; }
-  sessionStorage.setItem("rovno-versuch", v); location.replace(basis);
+const $ = (i) => document.getElementById(i), basis = new URL("./", location.href.split("?")[0]).href, sag = (t) => { $("m").textContent = t; };
+const NAMEN = { es: ["Spanisch", "von Deutsch aus"], de: ["Немецкий · Deutsch", "с русского языка"], ru: ["Russisch", "von Deutsch aus"] };
+const gewuenscht = new URLSearchParams(location.search).get("sprache"), gemerkteSprache = () => { try { return localStorage.getItem("rovno-kurs"); } catch (e) { return null; } };
+const los = (I, s) => { localStorage.setItem("rovno-kurs", s); location.replace(basis + I.sprachen[s].pfad); };
+// Der Offline-Speicher muss dieselbe Fassung haben wie die Dateien im Netz
+async function bereit(I) {
+  await merkInhalt(I, basis); await navigator.serviceWorker.ready; const r = await navigator.serviceWorker.getRegistration(); await r.update().catch(() => {});
+  for (let i = 0; i < 300 && (r.installing || r.waiting || !navigator.serviceWorker.controller); i++) await new Promise((ok) => setTimeout(ok, 100));
 }
-const fehler = (e) => { $("f").hidden = false; $("l").hidden = true; $("b").disabled = false; sag(e.name === "OperationError" ? "Der Satz stimmt noch nicht. · Фраза неверная." : "Keine Verbindung. Versuch es gleich nochmal. · Нет связи."); };
+async function lade(k, I, s) {
+  $("w").hidden = true; $("l").hidden = false; sag("Rovno wird geladen · Загрузка");
+  const kurs = s + "/" + I.sprachen[s].kurse[0], da = (await holKurse()) || [], soll = da.includes(s) ? da.filter((x) => x === s || x.startsWith(s + "/")) : mitSprache(kurs);
+  await ladeKurse(k, basis, I, soll, (a) => { $("l").firstChild.style.width = a * 100 + "%"; }); await merkKurse([...da, ...soll]); await bereit(I);
+  // Kam gerade eine neuere Fassung heraus, lädt die Seite sie beim nächsten Öffnen von selbst
+  if (sessionStorage.getItem("rovno-versuch") === I.version + s) { sessionStorage.removeItem("rovno-versuch"); sag("Bitte schließ die App einmal und öffne sie neu. · Закройте приложение и откройте снова."); return; }
+  sessionStorage.setItem("rovno-versuch", I.version + s); los(I, s);
+}
+async function weiter(k) {
+  $("f").hidden = true; const da = (await holKurse()) || [], I = await inhalt(k, basis), s = gewuenscht || gemerkteSprache(); sag("");
+  if (I.sprachen[s] && da.includes(s)) return lade(k, I, s);
+  // Noch nicht geladen: zeigen, wie groß es ist, und erst nach dem Antippen laden
+  const nur = I.sprachen[s] && da.length ? [s] : Object.keys(I.sprachen); $("w").replaceChildren(); $("w").hidden = false;
+  for (const x of nur) {
+    const b = document.createElement("button"), a = document.createElement("span"), c = document.createElement("small"), g = document.createElement("i"); b.type = "button"; b.dataset.s = x; g.className = "fl " + x;
+    a.textContent = (NAMEN[x] || [x])[0]; c.textContent = `${(NAMEN[x] || [x, ""])[1]} · ${I.sprachen[x].kurse[0]} · ${Math.max(1, Math.round(groesse(I, mitSprache(x + "/" + I.sprachen[x].kurse[0])) / 1e6))} ${x === "de" ? "МБ" : "MB"}`;
+    a.append(c); b.append(g, a); b.onclick = () => lade(k, I, x).catch(fehler); $("w").append(b);
+  }
+  const alt = da.find((x) => I.sprachen[x] && x !== s); if (nur.length === 1 && alt) { const z = document.createElement("button"); z.type = "button"; z.className = "leise"; z.textContent = "Zurück · Назад"; z.onclick = () => los(I, alt); $("w").append(z); }
+  sag(nur.length > 1 ? "Was möchtest du lernen? · Что вы хотите учить?" : "Einmal laden, dann geht es auch ohne Internet. · Загрузите один раз, потом работает без интернета.");
+}
+const fehler = (e) => {
+  const satz = e.name === "OperationError"; $("l").hidden = true; $("b").disabled = false; if (satz) { $("f").hidden = false; $("w").hidden = true; } else if ($("w").childElementCount) $("w").hidden = false; else $("n").hidden = !!$("f").offsetParent;
+  sag(satz ? "Der Satz stimmt noch nicht. · Фраза неверная." : e.name === "QuotaExceededError" ? "Auf dem Handy ist zu wenig Platz. · На телефоне мало места." : "Keine Verbindung. Versuch es gleich nochmal. · Нет связи.");
+};
+$("n").onclick = () => location.reload();
 $("f").addEventListener("submit", async (e) => {
   e.preventDefault(); if (!$("s").value.trim()) return; $("b").disabled = true; sag("Einen Moment …");
-  try { const k = await schluesselAus($("s").value); await inhalt(k, basis); await merkSchluessel(k); await hinein(k); } catch (x) { fehler(x); if (x.name === "OperationError") $("s").select(); }
+  try { const k = await schluesselAus($("s").value); await inhalt(k, basis); await merkSchluessel(k); await weiter(k); } catch (x) { fehler(x); if (x.name === "OperationError") $("s").select(); }
 });
 (async () => {
   if (!("serviceWorker" in navigator) || !window.caches || !window.indexedDB) { sag("Bitte öffne Rovno in Safari oder Chrome, nicht im privaten Modus."); return; }
-  await navigator.serviceWorker.register("sw.js").catch(() => {});
+  const k = await holSchluessel(), s = gemerkteSprache(), PFAD = { de: "deutsch/", ru: "russisch/" };
+  // Schnell weiter, auch ohne Internet. Fehlt dort etwas, schickt der Offline-Speicher mit ?sprache= wieder hierher.
+  if (k && !gewuenscht && PFAD[s] && navigator.serviceWorker.controller && ((await holKurse()) || []).includes(s)) { location.replace(basis + PFAD[s]); return; }
+  $("app").hidden = false; await navigator.serviceWorker.register("sw.js").catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  const k = await holSchluessel(); if (k) { try { await hinein(k); } catch (x) { fehler(x); if (x.name === "OperationError") sag(""); } } else $("f").hidden = false;
+  if (k) { try { await weiter(k); } catch (x) { fehler(x); if (x.name === "OperationError") sag(""); } } else $("f").hidden = false;
 })();
 </script>
 </body>
