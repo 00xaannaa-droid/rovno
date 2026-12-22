@@ -56,16 +56,20 @@ async function aufraeumen(I, kurse, basis) {
   const c = await caches.open(DATEN), soll = new Set(dateien(I, kurse).map((d) => ort(d[0], basis)));
   for (const r of await c.keys()) if (!soll.has(r.url)) await c.delete(r);
 }
-// Testseite für Oksana: gleiche App, eigener Lernstand. Der Schalter erscheint oben erst, wenn man ihn auf diesem Handy im Profil einschaltet.
+// Schalter „Live / Test“ für Oksana. Er erscheint oben erst, wenn man ihn auf diesem Handy im Profil einschaltet.
+// Live: der richtige Lernstand, alles schaltet sich nacheinander frei. Test: eigener Lernstand, alles ist offen (KURSE.offen, das fragt jede app.js ab).
+// „Von vorne“ setzt nur die Sprache zurück, in der man gerade ist. In Live wird der alte Lernstand vorher gesichert und lässt sich im Profil zurückholen.
 // Im Test bekommen alle Einträge im localStorage einen Vorsatz. Den echten Lernstand kann die App dann weder lesen noch ändern. Das gilt von selbst für jede Sprache.
 const VORSATZ = "rovno-probe:", GETEILT = ["rovno-kurs", "rovno-ohr", "rovno-claude", "rovno-schalter", "rovno-test"];
+const SICHER = "rovno-sicherung:", STAND = { es: "rovno-es-v1", de: "rovno-mama-v1", ru: "rovno-ru-v1" }[window.KURS_STAND?.sprache];
 const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const SCHALTER = lies("rovno-schalter") === "1", TEST = SCHALTER && lies("rovno-test") === "1";
 if (TEST) for (const m of ["getItem", "setItem", "removeItem"]) {
   const echt = Storage.prototype[m];
   Storage.prototype[m] = function (k, ...r) { return echt.call(this, this === window.localStorage && !GETEILT.includes(k) ? VORSATZ + k : k, ...r); };
 }
-const testKarte = () => `<div class="card col" lang="de" style="gap:12px"><span class="b">Für Oksana: Testseite</span><span class="s14 mut">Oben erscheint ein Schalter. Im Test beginnst du bei null, dein echter Lernstand bleibt unberührt.</span><button class="grey" data-schalter="${SCHALTER ? "aus" : "an"}">${SCHALTER ? "Schalter ausblenden" : "Schalter oben anzeigen"}</button></div>`;
+const geschafft = (s) => { try { return Object.keys(JSON.parse(s).done).length; } catch (e) { return 0; } };
+const testKarte = () => `<div class="card col" lang="de" style="gap:12px"><span class="b">Für Oksana: Live und Test</span><span class="s14 mut">Oben erscheint ein Schalter. In „Test“ sind alle Lektionen offen. In „Live“ geht es der Reihe nach, wie für alle anderen.</span><button class="grey" data-schalter="${SCHALTER ? "aus" : "an"}">${SCHALTER ? "Schalter ausblenden" : "Schalter oben anzeigen"}</button>${SCHALTER && !TEST && lies(SICHER + STAND) ? `<span class="s14 mut">Dein Lernstand von vorher ist gesichert (${geschafft(lies(SICHER + STAND))} geschafft).</span><button class="grey" data-schalter="zurueck">Alten Lernstand zurückholen</button>` : ""}</div>`;
 if (SCHALTER) {
   const st = document.createElement("style");
   st.textContent = `:root{--leiste:calc(48px + env(safe-area-inset-top))}
@@ -77,16 +81,20 @@ if (SCHALTER) {
 body.hat-leiste #app{height:calc(100dvh - var(--leiste))}body.hat-leiste #app.gross{height:calc((100dvh - var(--leiste)) / 1.14)}
 body.hat-leiste .top{padding-top:10px}body.hat-leiste .menu{top:62px}`;
   document.head.append(st); document.body.classList.add("hat-leiste");
-  const l = document.createElement("div"); l.className = "leiste" + (TEST ? " test" : ""); l.lang = "de"; l.setAttribute("role", "group"); l.setAttribute("aria-label", "Echte Seite oder Testseite");
-  l.innerHTML = `<button data-schalter="echt" aria-pressed="${!TEST}">Echt</button><button data-schalter="test" aria-pressed="${TEST}">Test</button>${TEST ? '<button class="vorne" data-schalter="vorne">Von vorne</button>' : ""}`;
+  const l = document.createElement("div"); l.className = "leiste" + (TEST ? " test" : ""); l.lang = "de"; l.setAttribute("role", "group"); l.setAttribute("aria-label", "Live oder Test");
+  l.innerHTML = `<button data-schalter="live" aria-pressed="${!TEST}">Live</button><button data-schalter="test" aria-pressed="${TEST}">Test</button><button class="vorne" data-schalter="vorne">Von vorne</button><button data-neu aria-label="Aktualisieren" title="Aktualisieren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>`;
   document.body.prepend(l);
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-schalter]"); if (!b) return; const was = b.dataset.schalter;
   if (was === "vorne") {
     if (!b.dataset.sicher) { b.dataset.sicher = 1; b.textContent = "Wirklich von vorne?"; setTimeout(() => { delete b.dataset.sicher; b.textContent = "Von vorne"; }, 4000); return; }
-    // Alles aus dem Test löschen, in allen Sprachen. Nur Einträge mit Vorsatz, nie der echte Lernstand
-    for (const k of Object.keys(localStorage)) if (k.startsWith(VORSATZ)) delete localStorage[k];
+    const alt = lies(STAND); // im Test ist das schon der Lernstand mit Vorsatz
+    if (!TEST && alt && geschafft(alt) && geschafft(alt) >= geschafft(lies(SICHER + STAND))) localStorage.setItem(SICHER + STAND, alt);
+    localStorage.removeItem(STAND);
+  } else if (was === "zurueck") {
+    const alt = lies(SICHER + STAND), jetzt = lies(STAND); if (!alt || TEST) return;
+    localStorage.setItem(STAND, alt); if (jetzt && geschafft(jetzt)) localStorage.setItem(SICHER + STAND, jetzt); else localStorage.removeItem(SICHER + STAND);
   } else if (was === "an") localStorage.setItem("rovno-schalter", "1");
   else if (was === "aus") { localStorage.removeItem("rovno-schalter"); localStorage.removeItem("rovno-test"); }
   else if ((was === "test") === TEST) return;
@@ -132,6 +140,7 @@ document.addEventListener("click", (e) => {
   if (w) { if (frage === w.dataset.kursWeg) entfernen(frage); else { frage = w.dataset.kursWeg; neu(); } }
 });
 window.KURSE = {
+  offen: TEST, // Testseite: alle Lektionen sind offen, der Begrüßungsbildschirm fällt weg
   // Inhalt des Menüs unter der Flagge: alle Sprachen, die es in der App gibt
   menue: () => Object.keys(St.sprachen).map((s) => `<button class="row" ${s === St.sprache ? 'data-a="menu" style="background:var(--grey)"' : ""} data-sprache="${s}"><i style="flex:none;width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px #E7E2DA;background:linear-gradient(${FLAGGE[s]})"></i><span class="col g1" style="gap:0"><span class="b">${T[s]}</span>${s === St.sprache ? "" : `<span class="s13 mut" lang="${s === "de" ? "ru" : "de"}">${VON[s]}</span>`}</span>${s === St.sprache ? "✓" : ""}</button>`).join(""),
   da: (id) => { const K = finde(St.sprache + "/" + id); return !K || K.da; },
@@ -139,4 +148,47 @@ window.KURSE = {
   speicher: () => { const L = St.kurse.filter((K) => K.da || K.sprache === St.sprache); return `<div class="card col" style="gap:12px"><span class="b">${T.speicher}</span><span class="s14 mut">${T.info}</span>${L.map((K) => `<div class="row" style="justify-content:space-between;gap:12px"><span class="b">${T[K.sprache]} ${K.id}</span>${K.da ? `<button class="pill" style="min-height:44px" data-kurs-weg="${voll(K)}">${frage === voll(K) ? T.sicher : `${T.weg} · ${mb(K)}`}</button>` : `<span class="col">${knopf(K, "pill")}</span>`}</div>`).join("")}</div>${testKarte()}`; }
 };
 const offen = sessionStorage.getItem(merk); if (offen) setTimeout(() => laden(offen), 300);
+// Neue Fassung holen: von selbst beim Öffnen, beim Zurückkehren und jede Minute, oder von Hand mit ↻ oben oder durch Herunterziehen.
+// Die Dateien lädt diese Seite, danach ist der Offline-Speicher (sw.js) in wenigen Augenblicken umgestellt.
+const N = ru ? { zieh: "Потяните вниз, чтобы обновить", los: "Отпустите, чтобы обновить", suche: "Проверяю обновления …", laedt: "Загружаю новую версию", gleich: "Почти готово …", da: "У вас новая версия.", spaeter: "Новая версия ещё не готова. Попробуйте через минуту.", nachher: "Новая версия появится после урока." }
+  : { zieh: "Zum Aktualisieren ziehen", los: "Loslassen zum Aktualisieren", suche: "Suche nach einer neuen Version …", laedt: "Neue Version wird geladen", gleich: "Gleich fertig …", da: "Du hast die neueste Version.", spaeter: "Die neue Version ist noch nicht ganz da. Versuch es in einer Minute nochmal.", nachher: "Die neue Version erscheint nach der Lektion." };
+const schild = document.createElement("div"); schild.setAttribute("role", "status"); schild.hidden = true;
+schild.style.cssText = "position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(var(--leiste, env(safe-area-inset-top)) + 8px);box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:20px;background:#1C1B1A;color:#fff;font:600 14px/1.35 Inter,system-ui,sans-serif;text-align:center;pointer-events:none";
+document.body.append(schild);
+let weg = 0; const zeig = (t, ms) => { clearTimeout(weg); schild.textContent = t; schild.hidden = !t; if (ms) weg = setTimeout(() => { schild.hidden = true; }, ms); };
+const warte = (ms) => new Promise((ok) => setTimeout(ok, ms)), hauptseite = () => !!document.querySelector("#app .tabs, #app #name");
+let dran = false, laut = false;
+async function neueste(vonHand) {
+  if (vonHand) { laut = true; zeig(N.suche); } if (dran) return; dran = true;
+  try {
+    // Von selbst wird erst nur die winzige Datei mit der Nummer der Fassung gelesen
+    if (!laut) { const r = await fetch(basis + "version.txt?" + Date.now(), { cache: "no-store" }), v = r.ok ? (await r.text()).trim() : ""; if (!laut && (!v || v === St.version)) return; }
+    const k = await holSchluessel(), I = await inhalt(k, basis);
+    if (I.version === St.version) { if (laut) zeig(N.da, 2500); return; }
+    await ladeKurse(k, basis, I, (await holKurse()) || [], (a) => { if (laut) zeig(`${N.laedt} · ${Math.floor(a * 100)} %`); }); if (laut) zeig(N.gleich);
+    const r = await navigator.serviceWorker.register(basis + "sw.js", { scope: basis, updateViaCache: "none" });
+    for (let i = 0; i < 240; i++) {
+      if (!r.installing && !r.waiting) { if (await caches.has("rovno-" + I.version)) { await warte(300); if (laut) { if (hauptseite()) location.reload(); else zeig(N.nachher, 4000); } return; } if (i % 40 === 0) r.update().catch(() => {}); }
+      await warte(250);
+    }
+    if (laut) zeig(N.spaeter, 5000);
+  } catch (e) { if (laut) zeig(e.name === "QuotaExceededError" ? T.voll : T.netz, 4000); } finally { dran = laut = false; }
+}
+if ("serviceWorker" in navigator) {
+  const still = () => { if (document.visibilityState === "visible" && navigator.onLine) neueste(false); };
+  // Nach dem Aufwecken hat das Handy oft noch kein Netz, darum mehrmals
+  const wach = () => [0, 3000, 10000].forEach((ms) => setTimeout(still, ms));
+  wach(); setInterval(still, 60000); window.addEventListener("online", still); window.addEventListener("pageshow", (e) => { if (e.persisted) wach(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wach(); });
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-neu]")) neueste(true); });
+  let y0 = null, zug = 0;
+  document.addEventListener("touchstart", (e) => { const s = e.target.closest?.("#app .scroll"); zug = 0; y0 = e.touches.length === 1 && !dran && s && s.scrollTop <= 0 && document.querySelector("#app .tabs") ? [e.touches[0].clientX, e.touches[0].clientY, s] : null; }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!y0) return; const dx = Math.abs(e.touches[0].clientX - y0[0]), dy = e.touches[0].clientY - y0[1];
+    if (y0[2].scrollTop > 0 || (!zug && dx > 12 && dx > dy)) { y0 = null; if (zug) zeig(""); return; } // seitlich wischen oder normal scrollen
+    zug = dy; if (dy > 24) zeig(dy > 90 ? N.los : N.zieh); else zeig("");
+  }, { passive: true });
+  const ende = () => { if (!y0) return; y0 = null; if (zug > 90) neueste(true); else if (zug > 24) zeig(""); };
+  document.addEventListener("touchend", ende); document.addEventListener("touchcancel", () => { if (y0) { y0 = null; if (zug > 24) zeig(""); } });
+}
 })();

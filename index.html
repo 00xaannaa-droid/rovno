@@ -78,7 +78,7 @@ $("f").addEventListener("submit", async (e) => {
   const k = await holSchluessel(), s = gemerkteSprache(), PFAD = { de: "deutsch/", ru: "russisch/" };
   // Schnell weiter, auch ohne Internet. Fehlt dort etwas, schickt der Offline-Speicher mit ?sprache= wieder hierher.
   if (k && !gewuenscht && PFAD[s] && navigator.serviceWorker.controller && ((await holKurse()) || []).includes(s)) { location.replace(basis + PFAD[s]); return; }
-  $("app").hidden = false; await navigator.serviceWorker.register("sw.js").catch(() => {});
+  $("app").hidden = false; await navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (k) { try { await weiter(k); } catch (x) { fehler(x); if (x.name === "OperationError") sag(""); } } else $("f").hidden = false;
 })();
