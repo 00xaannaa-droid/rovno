@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rovno</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rovno">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1C1B1A;font:17px/1.45 -apple-system,system-ui,sans-serif}
+main{min-height:100dvh;max-width:420px;margin:auto;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+img{width:84px;height:84px;border-radius:20px;align-self:center}h1{font-size:26px;margin:0;text-align:center}
+input{width:100%;font:inherit;padding:15px 16px;border:2px solid #D6D3CC;border-radius:14px;background:#fff;color:inherit}input:focus{outline:none;border-color:#1C1B1A}
+button{font:inherit;font-weight:700;padding:15px;border:0;border-radius:14px;background:#C2410C;color:#fff}button:disabled{background:#D6D3CC;color:#57534E}
+#m{min-height:25px;margin:0;text-align:center}.bar{height:8px;border-radius:4px;background:#E7E2DA;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#C2410C}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img src="icons/icon-192.png" alt="">
+<h1>Rovno</h1>
+<form id="f" hidden style="display:flex;flex-direction:column;gap:12px"><label for="s">Geheimer Satz<br><span lang="ru">Секретная фраза</span></label><input id="s" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button id="b">Öffnen · <span lang="ru">Открыть</span></button></form>
+<div class="bar" id="l" hidden><i></i></div>
+<p id="m" role="status"></p>
+</main>
+<script src="laden.js"></script>
+<script>
+const $ = (i) => document.getElementById(i), basis = new URL("./", location.href).href, sag = (t) => { $("m").textContent = t; };
+async function hinein(k) {
+  $("f").hidden = true; $("l").hidden = false; sag("Rovno wird geladen · Загрузка");
+  const v = await fuellen(k, basis, (a) => { $("l").firstChild.style.width = a * 100 + "%"; });
+  await navigator.serviceWorker.ready; const r = await navigator.serviceWorker.getRegistration(); await r.update().catch(() => {});
+  for (let i = 0; i < 100 && (r.installing || r.waiting || !navigator.serviceWorker.controller); i++) await new Promise((ok) => setTimeout(ok, 100));
+  // Kam gerade eine neuere Fassung heraus, lädt die Seite sie beim nächsten Öffnen von selbst
+  if (sessionStorage.getItem("rovno-versuch") === v) { sag("Bitte schließ die App einmal und öffne sie neu."); return; }
+  sessionStorage.setItem("rovno-versuch", v); location.replace(basis);
+}
+const fehler = (e) => { $("f").hidden = false; $("l").hidden = true; $("b").disabled = false; sag(e.name === "OperationError" ? "Der Satz stimmt noch nicht. · Фраза неверная." : "Keine Verbindung. Versuch es gleich nochmal. · Нет связи."); };
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (!$("s").value.trim()) return; $("b").disabled = true; sag("Einen Moment …");
+  try { const k = await schluesselAus($("s").value); await inhalt(k, basis); await merkSchluessel(k); await hinein(k); } catch (x) { fehler(x); if (x.name === "OperationError") $("s").select(); }
+});
+(async () => {
+  if (!("serviceWorker" in navigator) || !window.caches || !window.indexedDB) { sag("Bitte öffne Rovno in Safari oder Chrome, nicht im privaten Modus."); return; }
+  await navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  const k = await holSchluessel(); if (k) { try { await hinein(k); } catch (x) { fehler(x); if (x.name === "OperationError") sag(""); } } else $("f").hidden = false;
+})();
+</script>
+</body>
+</html>
