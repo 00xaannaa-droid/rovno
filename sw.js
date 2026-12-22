@@ -1,6 +1,6 @@
 // Zeigt die App aus dem Gerätespeicher. Ohne den richtigen Satz gibt es nur die Eingabe-Seite.
 importScripts("laden.js");
-const VERSION = "b4c4c73e0a", TOR = ["index.html", "laden.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png"], BASIS = self.registration.scope;
+const VERSION = "cf79ebb6b8", TOR = ["index.html", "laden.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png"], BASIS = self.registration.scope;
 self.addEventListener("install", (e) => e.waitUntil((async () => {
   await (await caches.open("rovno-tor-" + VERSION)).addAll(TOR.map((f) => new Request(f, { cache: "reload" })));
   const k = await holSchluessel();
