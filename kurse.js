@@ -56,8 +56,45 @@ async function aufraeumen(I, kurse, basis) {
   const c = await caches.open(DATEN), soll = new Set(dateien(I, kurse).map((d) => ort(d[0], basis)));
   for (const r of await c.keys()) if (!soll.has(r.url)) await c.delete(r);
 }
+// Testseite für Oksana: gleiche App, eigener Lernstand. Der Schalter erscheint oben erst, wenn man ihn auf diesem Handy im Profil einschaltet.
+// Im Test bekommen alle Einträge im localStorage einen Vorsatz. Den echten Lernstand kann die App dann weder lesen noch ändern. Das gilt von selbst für jede Sprache.
+const VORSATZ = "rovno-probe:", GETEILT = ["rovno-kurs", "rovno-ohr", "rovno-claude", "rovno-schalter", "rovno-test"];
+const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const SCHALTER = lies("rovno-schalter") === "1", TEST = SCHALTER && lies("rovno-test") === "1";
+if (TEST) for (const m of ["getItem", "setItem", "removeItem"]) {
+  const echt = Storage.prototype[m];
+  Storage.prototype[m] = function (k, ...r) { return echt.call(this, this === window.localStorage && !GETEILT.includes(k) ? VORSATZ + k : k, ...r); };
+}
+const testKarte = () => `<div class="card col" lang="de" style="gap:12px"><span class="b">Für Oksana: Testseite</span><span class="s14 mut">Oben erscheint ein Schalter. Im Test beginnst du bei null, dein echter Lernstand bleibt unberührt.</span><button class="grey" data-schalter="${SCHALTER ? "aus" : "an"}">${SCHALTER ? "Schalter ausblenden" : "Schalter oben anzeigen"}</button></div>`;
+if (SCHALTER) {
+  const st = document.createElement("style");
+  st.textContent = `:root{--leiste:calc(48px + env(safe-area-inset-top))}
+.leiste{box-sizing:border-box;height:var(--leiste);max-width:480px;margin:0 auto;padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:8px;background:#F4F3F0;color:#1C1B1A}
+.leiste.test{background:#6D28D9;color:#fff}
+.leiste button{font:600 14px/1 Inter,system-ui,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border:0;background:none;color:inherit;border-radius:10px;cursor:pointer}
+.leiste button[aria-pressed=true]{background:#fff;color:#1C1B1A;box-shadow:inset 0 0 0 2px currentColor}
+.leiste .vorne{margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+body.hat-leiste #app{height:calc(100dvh - var(--leiste))}body.hat-leiste #app.gross{height:calc((100dvh - var(--leiste)) / 1.14)}
+body.hat-leiste .top{padding-top:10px}body.hat-leiste .menu{top:62px}`;
+  document.head.append(st); document.body.classList.add("hat-leiste");
+  const l = document.createElement("div"); l.className = "leiste" + (TEST ? " test" : ""); l.lang = "de"; l.setAttribute("role", "group"); l.setAttribute("aria-label", "Echte Seite oder Testseite");
+  l.innerHTML = `<button data-schalter="echt" aria-pressed="${!TEST}">Echt</button><button data-schalter="test" aria-pressed="${TEST}">Test</button>${TEST ? '<button class="vorne" data-schalter="vorne">Von vorne</button>' : ""}`;
+  document.body.prepend(l);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-schalter]"); if (!b) return; const was = b.dataset.schalter;
+  if (was === "vorne") {
+    if (!b.dataset.sicher) { b.dataset.sicher = 1; b.textContent = "Wirklich von vorne?"; setTimeout(() => { delete b.dataset.sicher; b.textContent = "Von vorne"; }, 4000); return; }
+    // Alles aus dem Test löschen, in allen Sprachen. Nur Einträge mit Vorsatz, nie der echte Lernstand
+    for (const k of Object.keys(localStorage)) if (k.startsWith(VORSATZ)) delete localStorage[k];
+  } else if (was === "an") localStorage.setItem("rovno-schalter", "1");
+  else if (was === "aus") { localStorage.removeItem("rovno-schalter"); localStorage.removeItem("rovno-test"); }
+  else if ((was === "test") === TEST) return;
+  else localStorage.setItem("rovno-test", was === "test" ? "1" : "0");
+  location.reload();
+});
 // Läuft in jeder Sprache vor der App: window.KURSE zeigt, welche Kurse auf dem Handy sind, lädt und entfernt sie.
-// geheim.js setzt laden.js davor und packt beides in eine Funktion. In der App braucht es vier Stellen:
+// geheim.js setzt laden.js und test.js (Testseite) davor und packt beides in eine Funktion. In der App braucht es vier Stellen:
 //   Kursübersicht: KURSE.karte(id) || Lektionen    Menü: KURSE.menue()    Profil: KURSE.speicher()    window.addEventListener("kurse", neu zeichnen)
 const St = window.KURS_STAND; if (!St || !St.kurse.length) return;
 const basis = new URL("./", document.currentScript.src).href, ru = document.documentElement.lang === "ru", merk = "rovno-laden";
@@ -99,7 +136,7 @@ window.KURSE = {
   menue: () => Object.keys(St.sprachen).map((s) => `<button class="row" ${s === St.sprache ? 'data-a="menu" style="background:var(--grey)"' : ""} data-sprache="${s}"><i style="flex:none;width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px #E7E2DA;background:linear-gradient(${FLAGGE[s]})"></i><span class="col g1" style="gap:0"><span class="b">${T[s]}</span>${s === St.sprache ? "" : `<span class="s13 mut" lang="${s === "de" ? "ru" : "de"}">${VON[s]}</span>`}</span>${s === St.sprache ? "✓" : ""}</button>`).join(""),
   da: (id) => { const K = finde(St.sprache + "/" + id); return !K || K.da; },
   karte: (id) => { const K = finde(St.sprache + "/" + id); return K && !K.da ? `<div class="card col" style="gap:12px"><p style="margin:0">${T.karte} ${T.danach}</p>${knopf(K)}</div>` : ""; },
-  speicher: () => { const L = St.kurse.filter((K) => K.da || K.sprache === St.sprache); return `<div class="card col" style="gap:12px"><span class="b">${T.speicher}</span><span class="s14 mut">${T.info}</span>${L.map((K) => `<div class="row" style="justify-content:space-between;gap:12px"><span class="b">${T[K.sprache]} ${K.id}</span>${K.da ? `<button class="pill" style="min-height:44px" data-kurs-weg="${voll(K)}">${frage === voll(K) ? T.sicher : `${T.weg} · ${mb(K)}`}</button>` : `<span class="col">${knopf(K, "pill")}</span>`}</div>`).join("")}</div>`; }
+  speicher: () => { const L = St.kurse.filter((K) => K.da || K.sprache === St.sprache); return `<div class="card col" style="gap:12px"><span class="b">${T.speicher}</span><span class="s14 mut">${T.info}</span>${L.map((K) => `<div class="row" style="justify-content:space-between;gap:12px"><span class="b">${T[K.sprache]} ${K.id}</span>${K.da ? `<button class="pill" style="min-height:44px" data-kurs-weg="${voll(K)}">${frage === voll(K) ? T.sicher : `${T.weg} · ${mb(K)}`}</button>` : `<span class="col">${knopf(K, "pill")}</span>`}</div>`).join("")}</div>${testKarte()}`; }
 };
 const offen = sessionStorage.getItem(merk); if (offen) setTimeout(() => laden(offen), 300);
 })();
