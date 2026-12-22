@@ -1,6 +1,6 @@
 // Zeigt die App aus dem Gerätespeicher. Ohne den richtigen Satz gibt es nur die Eingabe-Seite.
 importScripts("laden.js");
-const VERSION = "486272d5aa", TOR = ["index.html", "laden.js", "kurse.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png"], BASIS = self.registration.scope;
+const VERSION = "9b44578a5e", TOR = ["index.html", "laden.js", "kurse.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png"], BASIS = self.registration.scope;
 self.addEventListener("install", (e) => e.waitUntil((async () => {
   await (await caches.open("rovno-tor-" + VERSION)).addAll(TOR.map((f) => new Request(f, { cache: "reload" })));
   const k = await holSchluessel();
@@ -31,7 +31,7 @@ async function ausDaten(I, d) {
 async function stand(sprache) {
   const I = await plan(), p = (await holKurse()) || [], kurse = [];
   for (const s in I?.sprachen) I.sprachen[s].kurse.forEach((id, i) => kurse.push({ sprache: s, id, da: p.includes(s + "/" + id), bytes: groesse(I, i ? [s + "/" + id] : [s, s + "/" + id]) }));
-  return new Response("window.KURS_STAND = " + JSON.stringify({ version: VERSION, sprache, kurse, sprachen: Object.fromEntries(Object.entries(I?.sprachen || {}).map(([s, x]) => [s, x.pfad])) }) + ";", { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
+  return new Response("window.KURS_STAND = " + JSON.stringify({ version: VERSION, sprache, kurse, konto: I?.konto || null, sprachen: Object.fromEntries(Object.entries(I?.sprachen || {}).map(([s, x]) => [s, x.pfad])) }) + ";", { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" } });
 }
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
