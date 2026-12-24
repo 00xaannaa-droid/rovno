@@ -261,7 +261,7 @@ if (St.konto && !TEST) {
     if (!K || dialog) return; if (dranKonto) { nochmal = true; return; } dranKonto = true;
     try {
       const w = montag(), vor = montag(Date.parse(w + "T12:00:00Z") - 6048e5), punkte = Object.entries(P.wochen).filter(([x]) => x === w || x === vor).flatMap(([x, m]) => Object.entries(m).map(([kurs, n]) => ({ woche: x, kurs, punkte: Math.floor(n) })));
-      const r = await frag("abgleich", { geraet: P.geraet, punkte, serie: meineSerie() }, bleibt); rang = r.rang; wahl = null; behalte(); await holBilder().catch(() => {});
+      const r = await frag("abgleich", { geraet: P.geraet, punkte, serie: meineSerie(), berichte: berichte() }, bleibt); rang = r.rang; wahl = null; behalte(); await holBilder().catch(() => {});
       for (const kurs of [...Object.keys(ALLE).filter((x) => x !== St.sprache), St.sprache]) {
         const t = lies(ALLE[kurs]), da = r.staende.find((x) => x.kurs === kurs), F = K.fass[kurs], h = t && await finger(t);
         const netz = da && da.rev !== F?.rev, hier = t && h !== F?.h && !(leer(t) && !F);
@@ -274,6 +274,8 @@ if (St.konto && !TEST) {
     finally { dranKonto = false; }
     if (nochmal) { nochmal = false; return abgleich(); } zeichne();
   }
+  // Wochenbericht: nur wer ihn in den Einstellungen einschaltet (S.bericht), schickt je Thema drei Zahlen: geübt, falsch, mit Hilfe. Keine Sätze, keine Antworten
+  const berichte = () => Object.entries(ALLE).flatMap(([kurs, k]) => { const s = json(k, null); if (!s?.bericht) return []; const W = {}; for (const [id, m] of Object.entries(s.thema || {})) for (const [w, z] of Object.entries(m || {})) if (/^[a-z]{2,24}$/.test(id) && /^\d{4}-\d\d-\d\d$/.test(w)) (W[w] ||= {})[id] = [0, 1, 2].map((i) => Math.min(20000, Math.max(0, Math.round(+z?.[i] || 0)))); return Object.keys(W).sort().slice(-2).map((woche) => ({ kurs, woche, themen: Object.fromEntries(Object.entries(W[woche]).slice(0, 30)) })); }).slice(0, 6); // ein ungültiger Bericht würde sonst den ganzen Abgleich stoppen
   const zeichne = () => { if (!document.activeElement?.matches?.("input")) neu(); };
   const bald = () => { if (document.visibilityState === "visible" && navigator.onLine) abgleich(); };
   setTimeout(bald, 1500); setInterval(bald, 120000); window.addEventListener("online", bald);
@@ -354,6 +356,7 @@ if (St.konto && !TEST) {
   window.KURSE.bild = () => { const ich = rang.find((r) => r.ich), u = K && ich?.bild && bilder[ich.id]?.url; return istBild(u) ? `<img src="${u}" alt="" style="display:block;width:100%;height:100%;border-radius:50%;object-fit:cover">` : ""; };
   window.KURSE.foto = () => { kopf = true; const ich = K && rang.find((r) => r.ich); return ich ? fotoKnoepfe(ich) : ""; };
   window.KURSE.konto = karte;
+  window.KURSE.punkt = punkt; // Extra-Punkte aus einer Aufgabe, zum Beispiel je Detail bei „Beschreibe das Foto“
   // Abmelden steht hinter dem Zahnrad, über dem Speicher
   const abmeldeKarte = () => (K ? `<div class="card row" style="justify-content:space-between;gap:12px"><span class="col g1" style="gap:2px;min-width:0"><span class="b">${X.konto}</span><span class="s14 mut" style="overflow-wrap:anywhere">${esc(K.name)}</span></span><button class="pill" style="min-height:44px" data-konto="raus">${frageWeg ? X.rausSicher : X.raus}</button></div>` : "");
   const speicher = window.KURSE.speicher; window.KURSE.speicher = () => abmeldeKarte() + speicher();
