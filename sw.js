@@ -1,6 +1,6 @@
 // Zeigt die App aus dem Gerätespeicher. Ohne den richtigen Satz gibt es nur die Eingabe-Seite.
 importScripts("laden.js");
-const VERSION = "a9fe99a34b", TOR = ["index.html", "laden.js", "kurse.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png"], BASIS = self.registration.scope;
+const VERSION = "433e8bd756", TOR = ["index.html", "laden.js", "kurse.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png"], BASIS = self.registration.scope;
 self.addEventListener("install", (e) => e.waitUntil((async () => {
   await (await caches.open("rovno-tor-" + VERSION)).addAll(TOR.map((f) => new Request(f, { cache: "reload" })));
   const k = await holSchluessel();
@@ -25,8 +25,8 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
 let merke = null; const plan = async () => merke ||= await gemerkt(VERSION, BASIS);
 async function ausDaten(I, d) {
   const o = ort(d[0], BASIS), r = await caches.match(o, { cacheName: DATEN }); if (r) return r;
-  // Kurs nicht geladen oder Speicher vom Handy geleert: mit Internet geht es trotzdem
-  const n = await datei(await holSchluessel(), BASIS, d); if (((await holKurse()) || []).includes(d[2])) await (await caches.open(DATEN)).put(o, n.clone()).catch(() => {}); return n;
+  // Kurs nicht geladen oder Speicher vom Handy geleert: mit Internet geht es trotzdem. Bilder bleiben bis zur nächsten Fassung auf dem Handy, sie sind klein
+  const n = await datei(await holSchluessel(), BASIS, d); if (d[1].startsWith("image/") || ((await holKurse()) || []).includes(d[2])) await (await caches.open(DATEN)).put(o, n.clone()).catch(() => {}); return n;
 }
 async function stand(sprache) {
   const I = await plan(), p = (await holKurse()) || [], kurse = [];

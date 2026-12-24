@@ -107,8 +107,8 @@ document.addEventListener("click", (e) => {
 //   Kursübersicht: KURSE.karte(id) || Lektionen    Menü: KURSE.menue()    Profil: KURSE.speicher()    window.addEventListener("kurse", neu zeichnen)
 const St = window.KURS_STAND; if (!St || !St.kurse.length) return;
 const basis = new URL("./", document.currentScript.src).href, ru = document.documentElement.lang === "ru", merk = "rovno-laden";
-const T = ru ? { laden: "Загрузить", laedt: "Загрузка", mb: "МБ", karte: "Картинки и записи этого курса ещё не на телефоне.", danach: "Потом он работает и без интернета.", speicher: "Память телефона", info: "Удалите курс, который сейчас не нужен. Ваши успехи сохранятся.", weg: "Удалить", sicher: "Точно удалить?", netz: "Нет связи. Попробуйте ещё раз.", voll: "На телефоне мало места.", es: "Испанский", de: "Немецкий", ru: "Русский" }
-  : { laden: "laden", laedt: "Wird geladen", mb: "MB", karte: "Bilder und Aufnahmen dieses Kurses sind noch nicht auf dem Handy.", danach: "Danach läuft er auch ohne Internet.", speicher: "Speicher auf dem Handy", info: "Entferne einen Kurs, den du gerade nicht brauchst. Dein Lernstand bleibt.", weg: "Entfernen", sicher: "Wirklich entfernen?", netz: "Keine Verbindung. Versuch es nochmal.", voll: "Auf dem Handy ist zu wenig Platz.", es: "Spanisch", de: "Deutsch", ru: "Russisch" };
+const T = ru ? { laden: "Загрузить", laedt: "Загрузка", mb: "МБ", karte: "С интернетом можно всё посмотреть и сразу заниматься.", danach: "Чтобы заниматься без интернета, загрузите курс.", speicher: "Память телефона", info: "Удалите курс, который сейчас не нужен. Ваши успехи сохранятся.", weg: "Удалить", sicher: "Точно удалить?", netz: "Нет связи. Попробуйте ещё раз.", voll: "На телефоне мало места.", es: "Испанский", de: "Немецкий", ru: "Русский" }
+  : { laden: "laden", laedt: "Wird geladen", mb: "MB", karte: "Mit Internet kannst du alles ansehen und gleich üben.", danach: "Zum Lernen ohne Internet lade den Kurs aufs Handy.", speicher: "Speicher auf dem Handy", info: "Entferne einen Kurs, den du gerade nicht brauchst. Dein Lernstand bleibt.", weg: "Entfernen", sicher: "Wirklich entfernen?", netz: "Keine Verbindung. Versuch es nochmal.", voll: "Auf dem Handy ist zu wenig Platz.", es: "Spanisch", de: "Deutsch", ru: "Russisch" };
 const FLAGGE = { es: "#C60B1E 25%,#FFC400 25% 75%,#C60B1E 75%", de: "#111 33.4%,#D00 33.4% 66.7%,#FFCE00 66.7%", ru: "#fff 33.4%,#0039A6 33.4% 66.7%,#D52B1E 66.7%" }, VON = { es: "von Deutsch aus", de: "с русского языка", ru: "von Deutsch aus" };
 let laeuft = "", anteil = 0, fehler = "", frage = "";
 const voll = (K) => K.sprache + "/" + K.id, mb = (K) => Math.max(1, Math.round(K.bytes / 1e6)) + " " + T.mb, finde = (v) => St.kurse.find((K) => voll(K) === v), neu = () => window.dispatchEvent(new Event("kurse"));
@@ -140,12 +140,14 @@ document.addEventListener("click", (e) => {
   const l = e.target.closest("[data-kurs-laden]"), w = e.target.closest("[data-kurs-weg]"); if (l) laden(l.dataset.kursLaden);
   if (w) { if (frage === w.dataset.kursWeg) entfernen(frage); else { frage = w.dataset.kursWeg; neu(); } }
 });
+// Kurse, die nicht geladen sind, holen ihre Bilder einzeln. Ohne Internet bleibt die Stelle leer, statt ein kaputtes Bild zu zeigen
+addEventListener("error", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".stage, .lade")) e.target.style.visibility = "hidden"; }, true);
 window.KURSE = {
   offen: TEST, // Testseite: alle Lektionen sind offen, der Begrüßungsbildschirm fällt weg
   // Inhalt des Menüs unter der Flagge: alle Sprachen, die es in der App gibt
   menue: () => Object.keys(St.sprachen).map((s) => `<button class="row" ${s === St.sprache ? 'data-a="menu" style="background:var(--grey)"' : ""} data-sprache="${s}"><i style="flex:none;width:30px;height:20px;border-radius:4px;box-shadow:0 0 0 1px #E7E2DA;background:linear-gradient(${FLAGGE[s]})"></i><span class="col g1" style="gap:0"><span class="b">${T[s]}</span>${s === St.sprache ? "" : `<span class="s13 mut" lang="${s === "de" ? "ru" : "de"}">${VON[s]}</span>`}</span>${s === St.sprache ? "✓" : ""}</button>`).join(""),
   da: (id) => { const K = finde(St.sprache + "/" + id); return !K || K.da; },
-  karte: (id) => { const K = finde(St.sprache + "/" + id); return K && !K.da ? `<div class="card col" style="gap:12px"><p style="margin:0">${T.karte} ${T.danach}</p>${knopf(K)}</div>` : ""; },
+  karte: (id) => { const K = finde(St.sprache + "/" + id); return K && !K.da ? `<div class="card col" style="gap:12px;margin:0 20px 20px"><p style="margin:0">${T.karte} ${T.danach}</p>${knopf(K, "grey")}</div>` : ""; },
   speicher: () => { const L = St.kurse.filter((K) => K.da || K.sprache === St.sprache); return `<div class="card col" style="gap:12px"><span class="b">${T.speicher}</span><span class="s14 mut">${T.info}</span>${L.map((K) => `<div class="row" style="justify-content:space-between;gap:12px"><span class="b">${T[K.sprache]} ${K.id}</span>${K.da ? `<button class="pill" style="min-height:44px" data-kurs-weg="${voll(K)}">${frage === voll(K) ? T.sicher : `${T.weg} · ${mb(K)}`}</button>` : `<span class="col">${knopf(K, "pill")}</span>`}</div>`).join("")}</div>${testKarte()}`; }
 };
 const offen = sessionStorage.getItem(merk); if (offen) setTimeout(() => laden(offen), 300);
